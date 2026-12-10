@@ -392,6 +392,8 @@ function finishGame(won) {
     wordEl.querySelectorAll(".slot").forEach((slot, i) => {
       slot.textContent = answer[i];
     });
+
+setTimeout(startGame, 3000);
   }
 
   drawKeyboard();
