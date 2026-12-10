@@ -1,0 +1,158 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Mystery Word Game</title>
+<style>
+:root{color-scheme:light;--ink:#263238;--muted:#68757d;--accent:#286b61;--paper:#fbfaf6;--tile:#e9efeb;--wrong:#b34d4d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;display:flex;justify-content:center}
+main{width:min(100%,520px);padding:24px 18px 36px;text-align:center}
+h1{font-size:1.8rem;margin:8px 0 4px}
+.sub{color:var(--muted);margin:0 0 20px}
+.panel{background:white;border:1px solid #e5e7e2;border-radius:20px;padding:18px;box-shadow:0 5px 20px #2632380c}
+svg{width:190px;height:175px;max-width:100%;display:block;margin:0 auto 8px}
+.gallows{stroke:#53635f;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.person{stroke:var(--wrong);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.word{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:22px 0 12px}
+.slot{width:clamp(25px,8vw,38px);height:45px;border-bottom:3px solid var(--accent);display:grid;place-items:center;font-size:1.45rem;font-weight:700;text-transform:uppercase}
+.info{color:var(--muted);font-size:.94rem;margin:8px 0 16px}
+.wrong{color:var(--wrong);min-height:24px;font-weight:600}
+.keyboard{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:18px}
+button{font:inherit;border:0;border-radius:10px;cursor:pointer}
+.key{background:var(--tile);color:var(--ink);font-weight:700;padding:11px 0;min-width:0}
+.key:disabled{opacity:.35;cursor:default}
+.key.correct{background:#d8eee2;color:#1d6844}
+.key.incorrect{background:#f4dddd;color:#9b3333}
+#message{display:none;margin-top:18px;padding:17px;border-radius:14px;background:#edf4ef;line-height:1.55}
+#message strong{display:block;margin-bottom:7px}
+#restart{display:none;margin-top:14px;background:var(--accent);color:white;padding:12px 20px;font-weight:650}
+footer{color:var(--muted);font-size:.8rem;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>Hangman</h1>
+<p class="sub">Choose letters to reveal the mystery word.</p>
+<section class="panel" aria-label="Hangman game">
+<svg viewBox="0 0 190 175" role="img" aria-label="Hangman drawing">
+<g class="gallows"><path d="M25 158H155M55 158V15H125V29"/></g>
+<g id="person" class="person">
+<circle data-part="1" cx="125" cy="45" r="15" style="display:none"/>
+<path data-part="2" d="M125 60V103" style="display:none"/>
+<path data-part="3" d="M125 72L101 91" style="display:none"/>
+<path data-part="4" d="M125 72L149 91" style="display:none"/>
+<path data-part="5" d="M125 103L103 134" style="display:none"/>
+<path data-part="6" d="M125 103L147 134" style="display:none"/>
+</g>
+</svg>
+<div class="info" id="counter">6 incorrect guesses available</div>
+<div class="word" id="word" aria-label="Mystery word"></div>
+<div class="wrong" id="wrong" aria-live="polite"></div>
+<div class="keyboard" id="keyboard" aria-label="Choose a letter"></div>
+<div id="message" role="status"></div>
+<button id="restart" type="button">Play again</button>
+</section>
+<footer>One letter at a time. Good luck!</footer>
+</main>
+<script>
+(() => {
+const answer = "QUINOLINE";
+const winMessage = "maashAllah AllahHumma Barik FeeKum Al-Hamdulillah Rabil'alaMeen! You are so talented!!!";
+const loseMessage = "MaashAllah! AllahHumma Barik FeeKum Al-Hamdulillah Rabil'alaMeen, you got so far because you are amazing! Keep trying!";
+const maxWrong = 6;
+const chosen = new Set();
+let ended = false;
+
+const wordEl = document.getElementById("word");
+const keyboard = document.getElementById("keyboard");
+const wrongEl = document.getElementById("wrong");
+const counter = document.getElementById("counter");
+const message = document.getElementById("message");
+const restart = document.getElementById("restart");
+
+const wrongLetters = () => [...chosen].filter(c => !answer.includes(c));
+
+function drawWord() {
+wordEl.innerHTML = "";
+[...answer].forEach(letter => {
+const slot = document.createElement("span");
+slot.className = "slot";
+slot.textContent = chosen.has(letter) || ended ? letter : "";
+wordEl.appendChild(slot);
+});
+}
+
+function update() {
+const wrong = wrongLetters();
+document.querySelectorAll("[data-part]").forEach((part,i) => {
+part.style.display = i < wrong.length ? "" : "none";
+});
+wrongEl.textContent = wrong.length ? "Incorrect: " + wrong.join(" · ") : "";
+counter.textContent = `${maxWrong - wrong.length} incorrect ${maxWrong-wrong.length===1?"guess":"guesses"} available`;
+drawWord();
+
+if ([...answer].every(letter => chosen.has(letter))) finish(true);
+else if (wrong.length >= maxWrong) finish(false);
+}
+
+function finish(won) {
+ended = true;
+drawWord();
+message.style.display = "block";
+message.innerHTML = "<strong>" + (won ? "MaashAllah! You guessed it!" : "The word was " + answer + ".") + "</strong>";
+const p = document.createElement("p");
+p.textContent = won ? winMessage : loseMessage;
+message.appendChild(p);
+[...keyboard.querySelectorAll("button")].forEach(b => b.disabled = true);
+restart.style.display = "inline-block";
+counter.textContent = won ? "You won!" : "No guesses left";
+}
+
+function pick(letter,button) {
+if (ended || chosen.has(letter)) return;
+chosen.add(letter);
+button.disabled = true;
+button.classList.add(answer.includes(letter) ? "correct" : "incorrect");
+update();
+}
+
+function build() {
+keyboard.innerHTML = "";
+"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+const b = document.createElement("button");
+b.type = "button";
+b.className = "key";
+b.textContent = letter;
+b.addEventListener("click", () => pick(letter,b));
+keyboard.appendChild(b);
+});
+}
+
+function reset() {
+chosen.clear();
+ended = false;
+message.style.display = "none";
+message.innerHTML = "";
+restart.style.display = "none";
+build();
+update();
+}
+
+restart.addEventListener("click",reset);
+
+document.addEventListener("keydown",e => {
+const letter = e.key.toUpperCase();
+if (/^[A-Z]$/.test(letter)) {
+const b = [...keyboard.querySelectorAll("button")].find(x => x.textContent === letter);
+if (b) pick(letter,b);
+}
+});
+
+reset();
+})();
+</script>
+</body>
+</html>
