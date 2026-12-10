@@ -20,162 +20,134 @@
 
 body {
   margin:0;
+  padding:20px 14px;
   background:var(--paper);
   color:var(--ink);
-  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
+  font-family:system-ui,-apple-system,sans-serif;
   min-height:100vh;
   display:flex;
   justify-content:center;
-  padding:18px 12px;
 }
 
 main {
   width:100%;
-  max-width:520px;
+  max-width:540px;
   text-align:center;
 }
 
-h1 {
-  font-size:2rem;
-  margin:8px 0 4px;
-}
-
-.sub {
-  color:var(--muted);
-  margin:0 0 20px;
-}
-
-.panel {
-  background:white;
-  border:1px solid #e5e7e2;
-  border-radius:24px;
-  padding:18px;
-  box-shadow:0 5px 20px #2632380c;
-}
+h1 { font-size:27px; margin:10px 0 5px; }
+.subtitle { color:var(--muted); margin-bottom:15px; }
 
 svg {
-  width:210px;
-  height:190px;
-  max-width:100%;
-  display:block;
-  margin:0 auto 8px;
+  width:100%;
+  max-width:340px;
+  height:280px;
+  margin:5px auto;
 }
 
-.gallows {
-  stroke:#53635f;
-  stroke-width:5;
+.part {
+  display:none;
   fill:none;
+  stroke:#596b65;
+  stroke-width:7;
   stroke-linecap:round;
   stroke-linejoin:round;
 }
 
 .person {
   stroke:var(--wrong);
-  stroke-width:4;
-  fill:none;
-  stroke-linecap:round;
-  stroke-linejoin:round;
 }
 
-.part { display:none; }
 .part.shown { display:block; }
 
 #info {
   color:var(--muted);
-  margin:8px 0 16px;
-  font-size:1rem;
-  min-height:24px;
+  margin:5px 0 25px;
+  font-size:17px;
 }
 
-.word {
+#word {
   display:flex;
   justify-content:center;
-  gap:5px;
   flex-wrap:wrap;
-  margin:22px 0 18px;
+  gap:6px;
+  margin:20px 0;
 }
 
 .slot {
-  width:clamp(25px,8vw,38px);
-  height:45px;
-  border-bottom:3px solid var(--accent);
-  display:grid;
-  place-items:center;
-  font-size:1.45rem;
-  font-weight:600;
+  min-width:29px;
+  max-width:42px;
+  flex:1;
+  border-bottom:4px solid var(--accent);
+  font-size:27px;
+  font-weight:700;
+  padding:5px 0;
 }
 
 #wrong {
   color:var(--wrong);
-  min-height:24px;
   font-weight:600;
+  min-height:45px;
+  margin:15px 0;
+  overflow-wrap:anywhere;
 }
 
-.keyboard {
+#keyboard {
   display:grid;
   grid-template-columns:repeat(7,1fr);
-  gap:7px;
-  margin-top:18px;
-}
-
-button {
-  font:inherit;
-  border:0;
-  border-radius:10px;
-  cursor:pointer;
+  gap:8px;
+  margin:20px auto;
 }
 
 .key {
+  border:0;
+  border-radius:12px;
   background:var(--tile);
   color:var(--ink);
-  font-weight:700;
-  padding:11px 0;
-  min-width:0;
+  padding:13px 2px;
+  font-size:19px;
+  font-weight:600;
+  cursor:pointer;
 }
 
-.key:disabled {
-  opacity:.35;
-  cursor:default;
-}
+.key:disabled { opacity:.45; }
 
 .key.correct {
-  background:#d8eee2;
-  color:#1d6844;
+  background:#dceee5;
+  color:var(--accent);
 }
 
 .key.incorrect {
-  background:#f4dddd;
-  color:#9b3333;
+  background:#f5dddd;
+  color:var(--wrong);
 }
 
 #message {
   display:none;
-  margin-top:18px;
-  padding:18px;
-  border-radius:16px;
-  background:#edf3ef;
-  font-size:1.05rem;
-  line-height:1.65;
-}
-
-#message strong {
-  display:block;
-  margin-bottom:7px;
+  background:#e9efeb;
+  border-radius:20px;
+  padding:22px 15px;
+  margin:25px 0 15px;
+  font-size:18px;
+  line-height:1.7;
 }
 
 #restart {
   display:none;
-  margin-top:14px;
+  border:0;
+  border-radius:13px;
   background:var(--accent);
   color:white;
-  padding:13px 24px;
-  font-weight:650;
+  padding:15px 35px;
+  font-size:19px;
+  font-weight:700;
+  margin:10px auto 25px;
+  cursor:pointer;
 }
 
 footer {
   color:var(--muted);
-  font-size:.8rem;
-  margin-top:18px;
+  margin:20px 0;
 }
 </style>
 </head>
@@ -183,106 +155,90 @@ footer {
 <body>
 <main>
 
-<h1>Hangman</h1>
-<p class="sub">Choose letters to reveal the mystery word.</p>
+<h1>A Mystery Word Game</h1>
+<div class="subtitle">One letter at a time. Good luck!</div>
 
-<section class="panel">
+<svg viewBox="0 0 300 260" aria-label="Fourteen stage hangman drawing">
 
-<svg viewBox="0 0 210 190"
-     role="img" aria-label="Hangman drawing">
+<!-- 1: Base -->
+<path class="part" id="stage1"
+d="M25 235 H275"/>
 
-<!-- STAGES 1–6: THE GALLOWS -->
+<!-- 2: Vertical post -->
+<path class="part" id="stage2"
+d="M85 235 V20"/>
 
-<g class="gallows">
-  <path class="part" id="stage1"
-        d="M25 170 H195"/>
+<!-- 3: Top horizontal beam -->
+<path class="part" id="stage3"
+d="M85 20 H225"/>
 
-  <path class="part" id="stage2"
-        d="M65 170 V20"/>
+<!-- 4: Upper diagonal support -->
+<path class="part" id="stage4"
+d="M85 75 L140 20"/>
 
-  <path class="part" id="stage3"
-        d="M65 20 H155"/>
+<!-- 5: Lower diagonal support -->
+<path class="part" id="stage5"
+d="M85 180 L140 235"/>
 
-  <path class="part" id="stage4"
-        d="M65 55 L100 20"/>
+<!-- 6: Hanging rope -->
+<path class="part" id="stage6"
+d="M225 20 V55"/>
 
-  <path class="part" id="stage5"
-        d="M65 135 L100 170"/>
+<!-- 7: Head -->
+<circle class="part person" id="stage7"
+cx="225" cy="77" r="19"/>
 
-  <path class="part" id="stage6"
-        d="M155 20 V42"/>
-</g>
+<!-- 8: Neck and body -->
+<path class="part person" id="stage8"
+d="M225 96 V175"/>
 
-<!-- STAGES 7–14: THE PERSON -->
+<!-- 9: Left arm -->
+<path class="part person" id="stage9"
+d="M225 112 L183 150"/>
 
-<g class="person">
+<!-- 10: Right arm -->
+<path class="part person" id="stage10"
+d="M225 112 L267 150"/>
 
-  <!-- 7: Head -->
-  <circle class="part" id="stage7"
-          cx="155" cy="55" r="13"/>
+<!-- 11: Left hand -->
+<path class="part person" id="stage11"
+d="M183 150 L173 157"/>
 
-  <!-- 8: Neck and body -->
-  <path class="part" id="stage8"
-        d="M155 68 V78 M155 78 V115"/>
+<!-- 12: Right hand -->
+<path class="part person" id="stage12"
+d="M267 150 L277 157"/>
 
-  <!-- 9: Left arm -->
-  <path class="part" id="stage9"
-        d="M155 83 L135 101"/>
+<!-- 13: Left leg and foot -->
+<path class="part person" id="stage13"
+d="M225 175 L190 218 L173 225"/>
 
-  <!-- 10: Right arm -->
-  <path class="part" id="stage10"
-        d="M155 83 L175 101"/>
+<!-- 14: Right leg and foot -->
+<path class="part person" id="stage14"
+d="M225 175 L260 218 L277 225"/>
 
-  <!-- 11: Both hands -->
-  <path class="part" id="stage11"
-        d="M135 101 L128 108 M175 101 L182 108"/>
-
-  <!-- 12: Left leg -->
-  <path class="part" id="stage12"
-        d="M155 115 L137 143"/>
-
-  <!-- 13: Right leg -->
-  <path class="part" id="stage13"
-        d="M155 115 L173 143"/>
-
-  <!-- 14: Both feet -->
-  <path class="part" id="stage14"
-        d="M137 143 L128 148 M173 143 L182 148"/>
-
-</g>
 </svg>
 
-<div id="info">14 incorrect guesses available!</div>
+<div id="info">14 guesses available</div>
 
-<div class="word" id="word"></div>
+<div id="word"></div>
 
 <div id="wrong"></div>
 
-<div class="keyboard" id="keyboard"
-     aria-label="Choose a letter"></div>
+<div id="keyboard"></div>
 
-<div id="message" role="status"></div>
+<div id="message"></div>
 
-<button id="restart" type="button"
-        onclick="startGame()">Play again</button>
+<button id="restart" type="button" onclick="startGame()">
+Play Again
+</button>
 
-</section>
-
-<footer>
-One letter at a time. Good luck!
-</footer>
+<footer>One letter at a time. Good luck!</footer>
 
 </main>
 
 <script>
 const answer = "QUINOLINE";
 const maxWrong = 14;
-
-const winMessage =
-"MaashAllah AllahHumma Barik Feekum Al-Hamdulillah Rabil'alAmeen! You are so talented!!!";
-
-const loseMessage =
-"Alhamdulillah! You gave it a good try. The mystery word was QUINOLINE. Keep learning and trying again!";
 
 let chosen = new Set();
 let wrongCount = 0;
@@ -301,7 +257,9 @@ function drawWord() {
   for (const letter of answer) {
     const slot = document.createElement("div");
     slot.className = "slot";
+
     slot.textContent = chosen.has(letter) ? letter : "";
+
     wordEl.appendChild(slot);
   }
 }
@@ -331,8 +289,9 @@ function drawKeyboard() {
 
 function drawGallows() {
   for (let i = 1; i <= maxWrong; i++) {
-    document.getElementById("stage" + i)
-      .classList.toggle("shown", i <= wrongCount);
+    const stage = document.getElementById("stage" + i);
+
+    stage.classList.toggle("shown", i <= wrongCount);
   }
 }
 
@@ -353,18 +312,18 @@ function updateGame() {
   drawKeyboard();
   drawGallows();
 
-  const incorrect = [...chosen]
-    .filter(letter => !answer.includes(letter));
+  const incorrect = [...chosen].filter(
+    letter => !answer.includes(letter)
+  );
 
   wrongEl.textContent = incorrect.length
     ? "Incorrect: " + incorrect.join(" · ")
     : "";
 
-  infoEl.textContent =
-    (maxWrong - wrongCount) +
-    (maxWrong - wrongCount === 1
-      ? " guess left"
-      : " guesses left");
+  const remaining = maxWrong - wrongCount;
+
+  infoEl.textContent = remaining +
+    (remaining === 1 ? " guess left" : " guesses left");
 
   if ([...answer].every(letter => chosen.has(letter))) {
     finishGame(true);
@@ -377,27 +336,25 @@ function finishGame(won) {
   finished = true;
 
   messageEl.style.display = "block";
+  restartEl.style.display = "inline-block";
 
   if (won) {
     messageEl.innerHTML =
-      "<strong>MaashAllah! You guessed it!</strong>" +
-      winMessage;
+      "<strong>MaashAllah! You guessed correctly!</strong><br>" +
+      "Allahumma Barik Feekum!<br>" +
+      "Al-Hamdulillah Rabil'alameen! You are so talented!<br>" +
+      "The mystery word was " + answer + ".";
+
     infoEl.textContent = "You won!";
   } else {
     messageEl.innerHTML =
-      "<strong>Alhamdulillah! Good effort!</strong>" +
-      loseMessage;
+      "<strong>Alhamdulillah! Good effort!</strong><br>" +
+      "You have used all 14 guesses.<br>" +
+      "The mystery word is still hidden.<br>" +
+      "Press Play Again to try once more!";
+
     infoEl.textContent = "No guesses left";
-    drawWord();
-    wordEl.querySelectorAll(".slot").forEach((slot, i) => {
-      slot.textContent = answer[i];
-    });
-
-setTimeout(startGame, 3000);
   }
-
-  drawKeyboard();
-  restartEl.style.display = "inline-block";
 }
 
 function startGame() {
@@ -408,19 +365,14 @@ function startGame() {
   messageEl.style.display = "none";
   restartEl.style.display = "none";
 
-  for (let i = 1; i <= maxWrong; i++) {
-    document.getElementById("stage" + i)
-      .classList.remove("shown");
-  }
+  wrongEl.textContent = "";
 
   updateGame();
 }
 
 document.addEventListener("keydown", event => {
-  const letter = event.key.toUpperCase();
-
-  if (/^[A-Z]$/.test(letter)) {
-    guess(letter);
+  if (/^[a-z]$/i.test(event.key)) {
+    guess(event.key.toUpperCase());
   }
 });
 
