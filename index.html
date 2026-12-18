@@ -4,241 +4,281 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A Mystery Word Game</title>
+<title>Rutherfordium Mystery Word Game</title>
 
 <style>
 :root {
-  --ink:#263238;
-  --muted:#68757d;
-  --accent:#286b61;
-  --paper:#fbfaf6;
-  --tile:#e9efeb;
-  --wrong:#b34d4d;
+  --ink: #263238;
+  --muted: #68757d;
+  --accent: #286b61;
+  --paper: #fbfaf6;
+  --tile: #e9efeb;
+  --wrong: #b34d4d;
 }
 
-* { box-sizing:border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
-  margin:0;
-  padding:20px 14px;
-  background:var(--paper);
-  color:var(--ink);
-  font-family:system-ui,-apple-system,sans-serif;
-  min-height:100vh;
-  display:flex;
-  justify-content:center;
+  margin: 0;
+  padding: 20px 12px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  text-align: center;
 }
 
-main {
-  width:100%;
-  max-width:540px;
-  text-align:center;
+.container {
+  max-width: 620px;
+  margin: auto;
+  background: white;
+  padding: 24px 18px;
+  border-radius: 24px;
+  box-shadow: 0 4px 20px #00000012;
 }
 
-h1 { font-size:27px; margin:10px 0 5px; }
-.subtitle { color:var(--muted); margin-bottom:15px; }
+h1 {
+  font-size: 29px;
+  margin: 8px 0;
+}
+
+.subtitle {
+  color: var(--muted);
+  font-size: 17px;
+  margin-bottom: 20px;
+}
+
+.clue {
+  background: #edf3ef;
+  border-radius: 15px;
+  padding: 15px;
+  margin: 20px 0;
+  line-height: 1.6;
+}
+
+.clue strong {
+  color: var(--accent);
+}
 
 svg {
-  width:100%;
-  max-width:340px;
-  height:280px;
-  margin:5px auto;
+  width: 100%;
+  max-width: 390px;
+  height: 260px;
+  margin: 5px auto;
 }
 
-.part {
-  display:none;
-  fill:none;
-  stroke:#596b65;
-  stroke-width:7;
-  stroke-linecap:round;
-  stroke-linejoin:round;
+.gallows {
+  stroke: #536760;
+  stroke-width: 7;
+  fill: none;
+  stroke-linecap: round;
 }
 
 .person {
-  stroke:var(--wrong);
+  stroke: var(--wrong);
+  stroke-width: 7;
+  fill: none;
+  stroke-linecap: round;
 }
 
-.part.shown { display:block; }
-
-#info {
-  color:var(--muted);
-  margin:5px 0 25px;
-  font-size:17px;
+.stage {
+  display: none;
 }
 
-#word {
-  display:flex;
-  justify-content:center;
-  flex-wrap:wrap;
-  gap:6px;
-  margin:20px 0;
+.stage.shown {
+  display: block;
+}
+
+.info {
+  color: var(--muted);
+  font-size: 17px;
+  margin: 12px;
+}
+
+.word {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 25px 0;
 }
 
 .slot {
-  min-width:29px;
-  max-width:42px;
-  flex:1;
-  border-bottom:4px solid var(--accent);
-  font-size:27px;
-  font-weight:700;
-  padding:5px 0;
+  width: 35px;
+  height: 43px;
+  border-bottom: 5px solid var(--accent);
+  font-size: 25px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-#wrong {
-  color:var(--wrong);
-  font-weight:600;
-  min-height:45px;
-  margin:15px 0;
-  overflow-wrap:anywhere;
+.incorrect {
+  color: var(--wrong);
+  font-weight: bold;
+  margin: 20px 0;
+  min-height: 25px;
+  overflow-wrap: anywhere;
 }
 
-#keyboard {
-  display:grid;
-  grid-template-columns:repeat(7,1fr);
-  gap:8px;
-  margin:20px auto;
+.keyboard {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin: 25px 0;
 }
 
 .key {
-  border:0;
-  border-radius:12px;
-  background:var(--tile);
-  color:var(--ink);
-  padding:13px 2px;
-  font-size:19px;
-  font-weight:600;
-  cursor:pointer;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 2px;
+  font-size: 20px;
+  font-weight: bold;
+  background: var(--tile);
+  color: var(--ink);
+  cursor: pointer;
 }
-
-.key:disabled { opacity:.45; }
 
 .key.correct {
-  background:#dceee5;
-  color:var(--accent);
+  background: #d8eee1;
+  color: #286b61;
 }
 
-.key.incorrect {
-  background:#f5dddd;
-  color:var(--wrong);
+.key.incorrect-key {
+  background: #f6e5e5;
+  color: #b34d4d;
 }
 
-#message {
-  display:none;
-  background:#e9efeb;
-  border-radius:20px;
-  padding:22px 15px;
-  margin:25px 0 15px;
-  font-size:18px;
-  line-height:1.7;
+.key:disabled {
+  cursor: default;
+  opacity: 0.75;
 }
 
-#restart {
-  display:none;
-  border:0;
-  border-radius:13px;
-  background:var(--accent);
-  color:white;
-  padding:15px 35px;
-  font-size:19px;
-  font-weight:700;
-  margin:10px auto 25px;
-  cursor:pointer;
+.message {
+  display: none;
+  padding: 22px 15px;
+  border-radius: 18px;
+  background: #edf3ef;
+  margin: 25px 0;
+  line-height: 1.7;
+  font-size: 18px;
 }
 
-footer {
-  color:var(--muted);
-  margin:20px 0;
+.message strong {
+  font-size: 21px;
+}
+
+button.restart {
+  display: none;
+  border: none;
+  border-radius: 14px;
+  padding: 16px 30px;
+  background: var(--accent);
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.restart:active,
+.key:active {
+  transform: scale(0.97);
+}
+
+@media (max-width: 380px) {
+  .slot {
+    width: 25px;
+    font-size: 20px;
+  }
+
+  .keyboard {
+    gap: 5px;
+  }
+
+  .key {
+    font-size: 17px;
+  }
 }
 </style>
 </head>
 
 <body>
-<main>
+
+<div class="container">
 
 <h1>A Mystery Word Game</h1>
-<div class="subtitle">One letter at a time. Good luck!</div>
 
-<svg viewBox="0 0 300 260" aria-label="Fourteen stage hangman drawing">
+<div class="subtitle">
+One letter at a time. Good luck!
+</div>
 
-<!-- 1: Base -->
-<path class="part" id="stage1"
-d="M25 235 H275"/>
+<div class="clue">
+<strong>Science Challenge</strong><br>
+I am a synthetic chemical element named after a famous scientist who discovered the atomic nucleus.
+<br><br>
+Can you discover my name?
+</div>
 
-<!-- 2: Vertical post -->
-<path class="part" id="stage2"
-d="M85 235 V20"/>
+<svg viewBox="0 0 350 260" aria-label="Hangman drawing">
 
-<!-- 3: Top horizontal beam -->
-<path class="part" id="stage3"
-d="M85 20 H225"/>
+<g class="gallows">
+<path d="M35 240 H315"/>
+<path d="M90 240 V20 H225 V45"/>
+<path d="M90 65 L135 20"/>
+<path d="M90 195 L135 240"/>
+</g>
 
-<!-- 4: Upper diagonal support -->
-<path class="part" id="stage4"
-d="M85 75 L140 20"/>
+<g id="stage1" class="stage">
+<circle class="person" cx="225" cy="72" r="23"/>
+</g>
 
-<!-- 5: Lower diagonal support -->
-<path class="part" id="stage5"
-d="M85 180 L140 235"/>
+<g id="stage2" class="stage">
+<path class="person" d="M225 95 V155"/>
+</g>
 
-<!-- 6: Hanging rope -->
-<path class="part" id="stage6"
-d="M225 20 V55"/>
+<g id="stage3" class="stage">
+<path class="person" d="M225 110 L185 145"/>
+</g>
 
-<!-- 7: Head -->
-<circle class="part person" id="stage7"
-cx="225" cy="77" r="19"/>
+<g id="stage4" class="stage">
+<path class="person" d="M225 110 L265 145"/>
+</g>
 
-<!-- 8: Neck and body -->
-<path class="part person" id="stage8"
-d="M225 96 V175"/>
+<g id="stage5" class="stage">
+<path class="person" d="M225 155 L190 200 L170 205"/>
+</g>
 
-<!-- 9: Left arm -->
-<path class="part person" id="stage9"
-d="M225 112 L183 150"/>
-
-<!-- 10: Right arm -->
-<path class="part person" id="stage10"
-d="M225 112 L267 150"/>
-
-<!-- 11: Left hand -->
-<path class="part person" id="stage11"
-d="M183 150 L173 157"/>
-
-<!-- 12: Right hand -->
-<path class="part person" id="stage12"
-d="M267 150 L277 157"/>
-
-<!-- 13: Left leg and foot -->
-<path class="part person" id="stage13"
-d="M225 175 L190 218 L173 225"/>
-
-<!-- 14: Right leg and foot -->
-<path class="part person" id="stage14"
-d="M225 175 L260 218 L277 225"/>
+<g id="stage6" class="stage">
+<path class="person" d="M225 155 L260 200 L280 205"/>
+</g>
 
 </svg>
 
-<div id="info">14 guesses available</div>
+<div class="info" id="info">
+6 guesses left
+</div>
 
-<div id="word"></div>
+<div class="word" id="word"></div>
 
-<div id="wrong"></div>
+<div class="incorrect" id="wrong"></div>
 
-<div id="keyboard"></div>
+<div class="keyboard" id="keyboard"></div>
 
-<div id="message"></div>
+<div class="message" id="message"></div>
 
-<button id="restart" type="button" onclick="startGame()">
-Play Again
+<button class="restart" id="restart" onclick="startGame()">
+Play again
 </button>
 
-<footer>One letter at a time. Good luck!</footer>
-
-</main>
+</div>
 
 <script>
-const answer = "QUINOLINE";
-const maxWrong = 14;
+
+const answer = "RUTHERFORDIUM";
+
+const maxWrong = 6;
 
 let chosen = new Set();
 let wrongCount = 0;
@@ -252,22 +292,29 @@ const messageEl = document.getElementById("message");
 const restartEl = document.getElementById("restart");
 
 function drawWord() {
+
   wordEl.innerHTML = "";
 
   for (const letter of answer) {
+
     const slot = document.createElement("div");
+
     slot.className = "slot";
 
-    slot.textContent = chosen.has(letter) ? letter : "";
+    if (chosen.has(letter)) {
+      slot.textContent = letter;
+    }
 
     wordEl.appendChild(slot);
   }
 }
 
 function drawKeyboard() {
+
   keyboardEl.innerHTML = "";
 
   for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+
     const key = document.createElement("button");
 
     key.type = "button";
@@ -275,9 +322,11 @@ function drawKeyboard() {
     key.textContent = letter;
 
     if (chosen.has(letter)) {
+
       key.disabled = true;
+
       key.classList.add(
-        answer.includes(letter) ? "correct" : "incorrect"
+        answer.includes(letter) ? "correct" : "incorrect-key"
       );
     }
 
@@ -288,14 +337,16 @@ function drawKeyboard() {
 }
 
 function drawGallows() {
-  for (let i = 1; i <= maxWrong; i++) {
-    const stage = document.getElementById("stage" + i);
 
-    stage.classList.toggle("shown", i <= wrongCount);
+  for (let i = 1; i <= maxWrong; i++) {
+
+    document.getElementById("stage" + i)
+      .classList.toggle("shown", i <= wrongCount);
   }
 }
 
 function guess(letter) {
+
   if (finished || chosen.has(letter)) return;
 
   chosen.add(letter);
@@ -308,6 +359,7 @@ function guess(letter) {
 }
 
 function updateGame() {
+
   drawWord();
   drawKeyboard();
   drawGallows();
@@ -326,43 +378,53 @@ function updateGame() {
     (remaining === 1 ? " guess left" : " guesses left");
 
   if ([...answer].every(letter => chosen.has(letter))) {
+
     finishGame(true);
+
   } else if (wrongCount >= maxWrong) {
+
     finishGame(false);
   }
 }
 
 function finishGame(won) {
+
   finished = true;
 
   messageEl.style.display = "block";
-  restartEl.style.display = "inline-block";
 
   if (won) {
+
     messageEl.innerHTML =
-      "<strong>MaashAllah! You guessed correctly!</strong><br>" +
-      "Allahumma Barik Feekum!<br>" +
-      "Al-Hamdulillah Rabil'alameen! You are so talented!<br>" +
-      "The mystery word was " + answer + ".";
+      "<strong>MaashAllah! Brilliant work!</strong><br>" +
+      "You discovered the mystery element!";
 
     infoEl.textContent = "You won!";
+
   } else {
+
     messageEl.innerHTML =
       "<strong>Alhamdulillah! Good effort!</strong><br>" +
-      "You have used all 14 guesses.<br>" +
-      "The mystery word is still hidden.<br>" +
-      "Press Play Again to try once more!";
+      "The mystery word was <strong>" + answer +
+      "</strong>.<br><br>" +
+      "Keep learning and trying again!";
 
     infoEl.textContent = "No guesses left";
   }
+
+  restartEl.style.display = "inline-block";
 }
 
 function startGame() {
+
   chosen = new Set();
+
   wrongCount = 0;
+
   finished = false;
 
   messageEl.style.display = "none";
+
   restartEl.style.display = "none";
 
   wrongEl.textContent = "";
@@ -371,13 +433,18 @@ function startGame() {
 }
 
 document.addEventListener("keydown", event => {
+
   if (/^[a-z]$/i.test(event.key)) {
+
     guess(event.key.toUpperCase());
   }
 });
 
 startGame();
+
 </script>
 
 </body>
 </html>
+
+HTML
